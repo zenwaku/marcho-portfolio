@@ -1,5 +1,6 @@
 node_modules/
 dist/
+graphify-out/
 .netlify/
 *.log
 docs/qa-*.png
