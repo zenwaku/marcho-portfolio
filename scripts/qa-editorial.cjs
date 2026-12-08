@@ -53,9 +53,26 @@ async function main() {
       assert.equal(await page.getByRole('navigation', { name: 'Primary navigation' }).isVisible(), true);
     }
 
+    const methods = page.locator('.methods-illustration');
+    const motion = methods.locator('.methods-highlight');
+    const motionStyle = (property) => motion.evaluate((el, key) => getComputedStyle(el)[key], property);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    assert.equal(await motionStyle('animationPlayState'), 'paused');
+    await methods.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('.methods-illustration').dataset.running === 'true');
+    const start = await motionStyle('transform');
+    await page.waitForFunction((value) => getComputedStyle(document.querySelector('.methods-highlight')).transform !== value, start);
+    await methods.getByRole('button', { name: 'Pause animation' }).click();
+    assert.equal(await motionStyle('animationPlayState'), 'paused');
+    await methods.getByRole('button', { name: 'Play animation' }).click();
+    assert.equal(await motionStyle('animationPlayState'), 'running');
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    assert.equal(await motionStyle('animationName'), 'none');
+    assert.equal(await methods.getByRole('button').isVisible(), false);
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      await methods.screenshot({ path: `docs/qa-methods-${width}.png` });
+      await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({ path: `docs/qa-editorial-${width}.png` });
     }
 

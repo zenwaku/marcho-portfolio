@@ -39,6 +39,7 @@ import "./styles.css";
 import "./editorial.css";
 import "./gallery.css";
 import { educationFor } from "./data/education.js";
+import MethodsIllustration from "./MethodsIllustration.jsx";
 
 const EducationDeck = lazy(() => import("./EducationDeck.jsx"));
 
@@ -545,6 +546,7 @@ function MedicalAffairsReadiness() {
         title="Medical Affairs readiness"
         text="I start with what the evidence can support. The audience and the purpose of the conversation determine how I present it."
       />
+      <MethodsIllustration />
       <div className="readiness-grid" data-reveal>
         {pillars.map((pillar, index) => {
           const Icon = readinessIcons[index % readinessIcons.length];
