@@ -28,20 +28,20 @@
   ],
   "hiringFit": [
     {
-      "title": "Medical Scientific / Product Trainer",
-      "text": "Evidence review, product training, scientific deck development, objection-handling frameworks, and internal field education."
+      "title": "Medical Scientific Liaison",
+      "text": "Scientific exchange with clinicians, KOL engagement, and education on diagnostic test interpretation and limitations."
     },
     {
-      "title": "Medical Affairs Officer / Associate",
-      "text": "Medical communication, KOL/HCP engagement support, evidence-based claim review, medical insight synthesis, and compliance-aware scientific materials."
+      "title": "Medical Affairs",
+      "text": "Critical appraisal, balanced scientific communication, and medical support for cross-functional teams."
     },
     {
-      "title": "Healthcare Content / Medical Reviewer",
-      "text": "Evidence-based articles, public education, medical accuracy review, patient-friendly communication, and citation-backed content."
+      "title": "Medical Education",
+      "text": "Scientific presentations, internal product training, and public-facing education grounded in clinical evidence."
     },
     {
-      "title": "AI-assisted Medical Workflow Specialist",
-      "text": "Literature search workflow, evidence table generation, citation audit, AI output validation, and repeatable research systems."
+      "title": "Product Strategy",
+      "text": "Market research, competitor analysis, and evidence review to inform product positioning."
     }
   ],
   "medicalAffairsReadiness": [
@@ -70,8 +70,8 @@
       "text": "I work across medical, product, marketing, sales, and operations while keeping the scientific standard visible."
     },
     {
-      "title": "AI-assisted Evidence Workflow",
-      "text": "I use AI to accelerate search and synthesis, then verify citations, clinical logic, and source quality before use."
+      "title": "Diagnostic Evidence",
+      "text": "I explain what a diagnostic result can tell a clinician, where it has limitations, and how to interpret it in context."
     }
   ],
   "profile": {
@@ -79,20 +79,20 @@
     "location": "Jakarta, Indonesia",
     "email": "marchoict@gmail.com",
     "phone": "081311993778",
-    "positioning": "Medical Doctor | Medical Scientific & Product Trainer | Medical Affairs Candidate",
-    "headline": "I translate clinical evidence into compliant scientific narratives, HCP education materials, product training, market insight, and AI-assisted evidence workflows for pharma and healthcare teams.",
-    "summary": "My edge combines physician-level clinical reasoning, field communication, KOL/HCP engagement support, product training, and modern AI-assisted research productivity while keeping final medical judgment human-led.",
-    "heroTitle": "Medical Doctor | Medical Scientific & Product Trainer | Medical Affairs Candidate",
-    "heroHeadline": "I translate clinical evidence into compliant scientific narratives, HCP education materials, product training, market insight, and AI-assisted evidence workflows for pharma and healthcare teams.",
-    "heroSupport": "My edge combines physician-level clinical reasoning, field communication, KOL/HCP engagement support, product training, and modern AI-assisted research productivity while keeping final medical judgment human-led.",
+    "positioning": "Medical Doctor | Medical Scientific Liaison | Medical Affairs",
+    "headline": "Scientific exchange and education in laboratory medicine and in vitro diagnostics.",
+    "summary": "Medical Doctor and Master of Management candidate with experience in clinical practice, pharmaceutical training, and in vitro diagnostics.",
+    "heroTitle": "Medical Doctor | Medical Scientific Liaison",
+    "heroHeadline": "Evidence in practice.",
+    "heroSupport": "I help clinicians and healthcare teams understand what the evidence says, where it stops, and what it means in practice.",
     "credibilityStrip": [
       "Medical Doctor",
-      "Medical Scientific & Product Trainer",
+      "Medical Scientific Liaison",
       "12+ Scientific Decks",
-      "AI-assisted Evidence Workflow",
+      "Laboratory Medicine & IVD",
       "Jakarta, Indonesia"
     ],
-    "currentRole": "Medical Scientific & Product Trainer - PT Novell Pharmaceutical Laboratories",
+    "currentRole": "Medical Scientific Liaison",
     "coreCompetencies": [
       "Medical Affairs",
       "Product Training",
@@ -106,49 +106,11 @@
       "Field medical education",
       "Evidence-based healthcare communication",
       "Public education carousel design",
-      "AI-assisted evidence workflow",
+      "Diagnostic test interpretation",
       "Citation audit & source validation",
       "Simple workflow automation",
       "Cross-functional medical support"
     ],
-    "aiWorkflow": {
-      "eyebrow": "AI-Assisted Evidence Workflow",
-      "title": "AI-Assisted Evidence Workflow, Clinically Validated",
-      "summary": "I use AI as a productivity layer for medical literature search, evidence synthesis, scientific writing, strategic research, and simple automation. The final thinking stays human-led: I verify sources, compare claims across tools, audit citations, and translate validated evidence into clear, practical, and medically responsible communication.",
-      "complianceNote": "AI accelerates the workflow, but medical judgment, source verification, and final claim responsibility remain human-led.",
-      "steps": [
-        {
-          "label": "Search & Map",
-          "tools": "Perplexity, Elicit, Consensus, Gemini, Claude, ChatGPT",
-          "text": "Map research questions, guidelines, systematic reviews, RCTs, and competing claims."
-        },
-        {
-          "label": "Structure & Synthesize",
-          "tools": "ChatGPT, Claude, Codex",
-          "text": "Convert findings into outlines, evidence tables, decks, articles, scripts, and research workflows."
-        },
-        {
-          "label": "Validate & Audit",
-          "tools": "Clinical judgment, citation checks, source hierarchy",
-          "text": "Check citations, AI output accuracy, source hierarchy, claim strength, clinical logic, and journal quality."
-        },
-        {
-          "label": "Translate & Execute",
-          "tools": "Decks, articles, HCP education, internal training",
-          "text": "Transform validated evidence into HCP education, internal training, medical content, and strategic insight."
-        }
-      ],
-      "tools": [
-        "ChatGPT",
-        "Codex",
-        "Gemini",
-        "Claude Cowork",
-        "Perplexity",
-        "Elicit",
-        "Consensus",
-        "Make"
-      ]
-    },
     "skillGroups": [
       {
         "title": "Clinical & Medical Affairs",
@@ -158,9 +120,9 @@
           "Emergency triage",
           "BLS/ACLS foundation",
           "Clinical communication",
-          "Evidence interpretation",
-          "Compliance-aware claim framing",
-          "KOL/HCP engagement support"
+          "Literature review and critical appraisal",
+          "Laboratory medicine and biomarker interpretation",
+          "KOL engagement and scientific exchange"
         ]
       },
       {
@@ -168,8 +130,8 @@
         "pitch": "I connect the science with field reality, then turn it into internal scientific enablement for medical, product, and training teams.",
         "items": [
           "Product Training",
-          "Internal scientific enablement",
-          "Field medical education",
+          "Scientific program planning: RTDs, resident programs, webinars and symposia",
+          "Speaker coordination, presentation, and moderation",
           "Market & competitor mapping",
           "Claim and positioning analysis",
           "Stakeholder communication",
@@ -190,18 +152,14 @@
         ]
       },
       {
-        "title": "Data, Digital & AI Workflow",
-        "pitch": "I use digital and AI tools to research faster, organize evidence better, and build repeatable workflows while keeping human validation in the loop.",
+        "title": "Data & Research Tools",
+        "pitch": "I organize literature, compare evidence, and verify findings against the original sources.",
         "items": [
           "Excel intermediate",
           "Google Workspace",
           "Notion workflow",
-          "Google Analytics",
-          "Metricool and Business Suite",
-          "ChatGPT, Codex, Gemini",
-          "Claude Cowork, Perplexity",
-          "Elicit, Consensus, Make",
-          "AI output verification and citation audit"
+          "GA4, Google Search Console, Meta Business Suite, Ahrefs, and Microsoft Clarity",
+          "Research tools: ChatGPT, Codex, Gemini, Claude Code, Perplexity, Elicit, and Consensus"
         ]
       },
       {
@@ -231,9 +189,15 @@
     ],
     "experience": [
       {
+        "role": "Medical Scientific Liaison",
+        "company": "PT Saba Indomedika",
+        "period": "August 2026 - Present",
+        "focus": ["Laboratory medicine and IVD", "KOL engagement and scientific exchange", "Scientific programs and speaker support", "Medical education and product training"]
+      },
+      {
         "role": "Medical Scientific & Product Trainer",
-        "company": "PT Novell Pharmaceutical Laboratories",
-        "period": "May 2024 - Now",
+        "company": "Pharmaceutical industry",
+        "period": "May 2024 - May 2026",
         "focus": [
           "KOL/HCP engagement support",
           "Compliant scientific narratives",
@@ -243,7 +207,7 @@
         ]
       },
       {
-        "role": "Company Doctor & Administration",
+        "role": "Company Doctor (Occupational Health)",
         "company": "PT Sator Delta Lucktrus",
         "period": "February 2024 - May 2024",
         "focus": [
@@ -287,10 +251,10 @@
       }
     ],
     "education": [
-      "Master of Management, Marketing concentration - in progress",
-      "Product Management - Purwadhika Digital Technology School, Oct 2025 - Dec 2025",
-      "Faculty of Medicine - Christian Krida Wacana University (UKRIDA), Aug 2015 - Aug 2019",
-      "Clinical Clerkship / Co-Ass, Oct 2019 - Apr 2022"
+      "Master of Management (Marketing), UKRIDA | August 2025 to Present",
+      "Product Management, Purwadhika Digital Technology School | October 2025 to February 2026",
+      "Clinical Clerkship | October 2019 to April 2022",
+      "Faculty of Medicine, UKRIDA | 2015 to August 2019"
     ],
     "skills": [
       "Medical Affairs",

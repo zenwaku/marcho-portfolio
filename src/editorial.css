@@ -59,7 +59,6 @@ svg { flex-shrink: 0; }
 .hero-stage, .hero-still, .hero-still img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero-stage { z-index: -1; }
 .hero-still img { object-fit: cover; object-position: center 27%; }
-.hero-still { transition: opacity .36s ease; }
 .hero-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #071310 0%, #071310ee 30%, #07131037 57%, transparent 74%); }
 .hero-copy { max-width: 560px; }
 .hero-identity { margin: 0 0 20px; color: #d0ded2; font: 600 .82rem/1.4 ui-monospace, Consolas, monospace; }
@@ -77,12 +76,7 @@ svg { flex-shrink: 0; }
 .hero-actions { margin: 24px 0 0; gap: 10px; }
 .hero .button.primary, .contact-section .button.primary { color: var(--navy); background: var(--cyan); border-color: var(--cyan); }
 .hero .button.ghost { color: var(--paper); border-color: #83988c; }
-.scene-toggle { position: absolute; right: var(--gutter); bottom: 24px; display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding: 8px 12px; color: var(--paper); background: #101b17ed; border: 1px solid #83988c; border-radius: 4px; font-size: .82rem; font-weight: 650; }
-.hero :focus-visible, .contact-section :focus-visible, .ai-section :focus-visible { outline-color: var(--cyan); }
-.evidence-canvas { position: absolute; top: 0; right: 0; bottom: 0; width: 57%; }
-.evidence-canvas canvas { display: block; width: 100%; height: 100%; }
-.hero-stage:has(canvas[data-rendered]) .hero-still { opacity: 0; }
-.hero-stage:has(canvas[data-rendered])::after { background: none; }
+.hero :focus-visible, .contact-section :focus-visible { outline-color: var(--cyan); }
 
 .work-section { padding-top: 48px; padding-bottom: 44px; }
 .work-intro { display: flex; gap: 24px; justify-content: space-between; align-items: end; margin-bottom: 28px; }
@@ -149,18 +143,6 @@ svg { flex-shrink: 0; }
 .field-proof:hover img { transform: none; }
 .field-proof span { position: static; padding: 12px 0 0; color: var(--ink); background: transparent; text-shadow: none; }
 
-.ai-section { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 28px 48px; align-items: center; background: var(--navy); color: var(--paper); }
-.ai-section .section-header { margin: 0; }
-.ai-section :is(h2,h3) { color: var(--paper); }
-.ai-section .section-kicker, .ai-step .tool-line, .ai-step svg { color: var(--cyan); }
-.ai-section .section-header p, .ai-step p { color: #d3e0d4; }
-.workflow-art { width: 100%; height: auto; aspect-ratio: 2.6 / 1; object-fit: cover; }
-.ai-workflow-grid, .compliance-note { grid-column: 1 / -1; margin: 0; }
-.ai-workflow-grid { gap: 16px; }
-.ai-step { border-color: #52665a; }
-.ai-step > span { color: var(--cyan); background: transparent; padding: 0; }
-.compliance-note { padding: 18px 0 0; border: 0; border-radius: 0; border-top: 1px solid #52665a; background: transparent; color: var(--cyan); }
-.compliance-note p { color: var(--paper); }
 
 .case-grid { gap: 20px; }
 .case-card { border: 0; border-bottom: 1px solid var(--line); background: transparent; }
@@ -228,8 +210,6 @@ svg { flex-shrink: 0; }
   .hero-role { margin-top: 14px; }
   .hero-actions { display: flex; margin-top: 18px; }
   .hero-actions .button, .contact-side .button { width: auto; }
-  .scene-toggle { top: 12px; right: 12px; bottom: auto; }
-  .evidence-canvas { inset: 0; width: 100%; }
   .work-section { padding-top: 28px; }
   .work-intro { flex-direction: column; align-items: start; gap: 8px; margin-bottom: 16px; }
   .work-intro nav { gap: 0 12px; }
@@ -240,13 +220,12 @@ svg { flex-shrink: 0; }
   .work-metrics dd { font-size: 2.25rem; }
   .deck-tools { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .deck-grid, .article-grid, .readiness-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .fit-layout, .ai-section { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .fit-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .at-glance-card { grid-row: 1; }
   .experience li { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .field-proof-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .field-proof img { aspect-ratio: 2 / 3; }
   .field-proof span { font-size: .75rem; line-height: 1.35; }
-  .ai-workflow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .case-grid { grid-template-columns: minmax(0, 1fr); }
   .lab-grid { grid-template-columns: minmax(0, 1fr); }
   .media-rail.is-infographic { grid-template-columns: repeat(2, minmax(0, 1fr)); }

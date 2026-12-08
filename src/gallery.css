@@ -1,0 +1,54 @@
+.education-entry { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
+.education-entry .project-case-media { position: relative; overflow: hidden; aspect-ratio: 4 / 3; }
+.education-entry .project-case-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .65s var(--ease-out); }
+.education-entry:hover img { transform: scale(1.045); }
+.education-entry .case-body { padding-top: 15px; }
+.education-entry h3 { margin: 0; font: 400 1.62rem/1.12 var(--editorial); }
+.education-entry:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
+.education-open { display: grid; position: absolute; right: 10px; bottom: 10px; place-items: center; width: 44px; height: 44px; background: var(--paper); color: var(--ink); }
+
+.article-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 22px; }
+.article-card .article-art { display: grid; aspect-ratio: 9 / 16; overflow: hidden; margin: 0; padding: 0; background: none; }
+.article-art img { display: block; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; object-position: center; border: 0; background: none; transition: transform .65s var(--ease-out); }
+.article-card:hover .article-art img { transform: scale(1.035); }
+.article-card :is(h3, p) { overflow-wrap: anywhere; }
+.article-card h3 { font: 400 1.25rem/1.22 var(--editorial); }
+.gallery-action, .article-card .gallery-action, .media-card .gallery-action { display: inline-flex; align-items: center; gap: 6px; width: fit-content; min-height: 28px; margin: 6px 0 0; padding: 0; color: var(--teal); font-size: .83rem; font-weight: 650; text-transform: none; }
+.article-reader { grid-template-columns: minmax(180px, .62fr) minmax(0, 1.38fr); align-items: start; gap: 32px; }
+.article-reader > img { width: 100%; max-height: none; object-fit: initial; box-shadow: none; }
+.article-reader article { min-width: 0; overflow-wrap: anywhere; }
+
+.infographic-lab { grid-template-columns: 1fr; gap: 20px; }
+.infographic-lab .communication-panel-copy > span { display: none; }
+.infographic-lab .communication-panel-copy h3 { font: 400 2.38rem/1.1 var(--editorial); }
+.media-rail.is-infographic { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.is-infographic .media-card { display: flex; flex-direction: column; align-items: stretch; gap: 8px; overflow: hidden; min-width: 0; padding: 0 0 12px; border: 0; border-bottom: 1px solid var(--line); background: transparent; }
+.is-infographic .media-card img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; background: none; border: 0; }
+.is-infographic .media-card strong { margin: 4px 0 0; padding: 0; font: 400 1.24rem/1.2 var(--editorial); }
+.infographic-viewer { grid-template-columns: minmax(0, 1fr); align-content: start; padding: 0; gap: 0; background: var(--paper); min-width: 0; }
+.infographic-viewer .image-controls { border: 0; border-bottom: 1px solid var(--line); }
+.infographic-viewer-art { width: 100%; min-width: 0; overflow-x: auto; padding: 14px; }
+.infographic-viewer-art img { display: block; width: min(100%, 800px); height: auto; max-height: none; margin: 0 auto; border-radius: 0; box-shadow: none; }
+.infographic-viewer.is-zoomed .infographic-viewer-art img { width: min(1200px, 200vw); min-width: min(1200px, 200vw); max-width: none; margin: 0; }
+.education-history li { grid-template-columns: minmax(0, .95fr) minmax(0, 2.45fr); }
+
+@media (max-width: 1000px) {
+  .article-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .article-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
+  .article-card h3, .is-infographic .media-card strong { font-size: 1.06rem; }
+  .article-reader { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .article-reader > img { width: min(100%, 420px); margin-inline: auto; }
+  .media-rail.is-infographic { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .education-history li { grid-template-columns: minmax(0, 1fr); }
+  .infographic-viewer .image-controls { gap: 4px; justify-content: space-between; padding: 7px; }
+  .infographic-viewer .image-controls button { flex: 0 1 auto; padding-inline: 6px; }
+  .infographic-viewer .image-controls span { min-width: 38px; }
+}
+@media (max-width: 480px) {
+  .media-rail.is-infographic { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .education-entry:hover img, .article-card:hover .article-art img { transform: none; }
+}

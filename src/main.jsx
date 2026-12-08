@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Activity,
@@ -22,7 +22,7 @@ import {
   MessageSquareText,
   Microscope,
   Minus,
-  PanelsTopLeft,
+  Maximize2,
   PenTool,
   Phone,
   Plus,
@@ -37,6 +37,10 @@ import {
 import data from "./data/portfolioData.json";
 import "./styles.css";
 import "./editorial.css";
+import "./gallery.css";
+import { educationFor } from "./data/education.js";
+
+const EducationDeck = lazy(() => import("./EducationDeck.jsx"));
 
 const protectedMediaProps = {
   "data-protected-media": true,
@@ -57,28 +61,8 @@ const nav = [
   ["Contact", "contact"],
 ];
 
-const fallbackHiringFit = [
-  {
-    title: "Medical Scientific / Product Trainer",
-    text: "Evidence review, product training, scientific deck development, objection-handling frameworks, and internal field education.",
-  },
-  {
-    title: "Medical Affairs Officer / Associate",
-    text: "Medical communication, KOL/HCP engagement support, evidence-based claim review, medical insight synthesis, and compliance-aware scientific materials.",
-  },
-  {
-    title: "Healthcare Content / Medical Reviewer",
-    text: "Evidence-based articles, public education, medical accuracy review, patient-friendly communication, and citation-backed content.",
-  },
-  {
-    title: "AI-assisted Medical Workflow Specialist",
-    text: "Literature search workflow, evidence table generation, citation audit, AI output validation, and repeatable research systems.",
-  },
-];
-
 const readinessIcons = [MessageSquareText, Microscope, UsersRound, LineChart, ShieldCheck, BriefcaseBusiness, BrainCircuit];
 const fitIcons = [Presentation, Stethoscope, BookOpenCheck, BrainCircuit];
-const aiIcons = [Search, FileText, ShieldCheck, PanelsTopLeft];
 
 function assetUrl(path) {
   if (!path) return "";
@@ -122,7 +106,7 @@ const TRACKING_SUMMARY = [
   ["portfolio-visit", "Portfolio visits"],
   ["qr-scan", "QR scans"],
   ["click-hero-case-studies", "Hero case studies CTA"],
-  ["click-hero-decks", "Hero decks CTA"],
+    ["click-hero-decks", "Hero decks CTA"],
   ["click-hero-contact", "Hero contact CTA"],
   ["click-contact-email", "Email clicks"],
   ["click-contact-whatsapp", "WhatsApp clicks"],
@@ -274,14 +258,6 @@ function textBlock(text) {
     .filter(Boolean);
 }
 
-function prepareProjectSrcDoc(html) {
-  const metaTag = '<meta name="referrer" content="no-referrer">';
-  if (/<head[^>]*>/i.test(html)) {
-    return html.replace(/<head([^>]*)>/i, `<head$1>${metaTag}`);
-  }
-  return `<!doctype html><html><head>${metaTag}</head><body>${html}</body></html>`;
-}
-
 function App() {
   useAnalytics();
   useCounterTracking();
@@ -352,7 +328,6 @@ function App() {
         <ScientificDecks openPdf={openPdf} />
         <HiringFitSnapshot />
         <MedicalAffairsReadiness />
-        <AIEvidenceWorkflow />
         <CaseStudies openProject={openProject} />
         <ArticlesSection onOpen={(article) => showModal({ type: "article", item: article })} />
         <MedicalCommunicationLab
@@ -390,41 +365,20 @@ function SiteChrome({ progress }) {
 }
 
 function Hero() {
-  const [Scene, setScene] = useState(null);
-  const [sceneOn, setSceneOn] = useState(false);
-  const [sceneError, setSceneError] = useState(false);
-  const unavailable = useCallback(() => {
-    setSceneOn(false);
-    setSceneError(true);
-  }, []);
-
-  async function toggleScene() {
-    if (sceneOn) return setSceneOn(false);
-    if (Scene) return setSceneOn(true);
-    setSceneOn(true);
-    try {
-      const { default: component } = await import("./EvidenceScene.jsx");
-      setScene(() => component);
-    } catch {
-      unavailable();
-    }
-  }
-
   return (
-    <section className={`hero section-band${sceneOn ? " scene-on" : ""}`} id="top" aria-labelledby="hero-title">
+    <section className="hero section-band" id="top" aria-labelledby="hero-title">
       <div className="hero-stage" aria-hidden="true">
         <picture className="hero-still">
           <source media="(max-width: 760px)" srcSet={assetUrl("editorial/evidence-hero-mobile.webp")} />
           <img src={assetUrl("editorial/evidence-hero.webp")} width="1440" height="960" alt="" fetchPriority="high" />
         </picture>
-        {sceneOn && Scene ? <Scene onError={unavailable} /> : null}
       </div>
       <div className="hero-copy">
         <p className="hero-identity">Medical Doctor <span aria-hidden="true">/</span> {data.profile.location}</p>
         <h1 id="hero-title"><span className="kinetic-line"><span>{data.profile.name}<i>.</i></span></span></h1>
-        <p className="hero-lead"><span className="kinetic-line"><span>Evidence in practice.</span></span></p>
-        <p className="hero-support">I review clinical evidence and turn it into scientific decks, product training, and education for healthcare professionals and the public.</p>
-        <p className="hero-role">Medical Scientific &amp; Product Trainer <span>at PT Novell Pharmaceutical Laboratories</span></p>
+        <p className="hero-lead"><span className="kinetic-line"><span>{data.profile.heroHeadline}</span></span></p>
+        <p className="hero-support">{data.profile.heroSupport}</p>
+        <p className="hero-role">{data.profile.currentRole} <span>Laboratory medicine &amp; in vitro diagnostics</span></p>
         <div className="hero-actions" aria-label="Primary actions">
           <a className="button primary" href="#work" {...trackingAttrs("hero-decks", "Hero: View Scientific Work")}>
             View scientific work <ArrowDown size={17} aria-hidden="true" />
@@ -434,12 +388,6 @@ function Hero() {
           </a>
         </div>
       </div>
-      {sceneError ? <span className="scene-toggle" role="status">3D unavailable</span> : (
-        <button className="scene-toggle" type="button" onClick={toggleScene} aria-pressed={sceneOn}>
-          {sceneOn && !Scene ? "Loading 3D" : sceneOn ? "Show still" : "Explore 3D"}
-          {sceneOn ? <X size={15} aria-hidden="true" /> : <ArrowUpRight size={15} aria-hidden="true" />}
-        </button>
-      )}
     </section>
   );
 }
@@ -490,7 +438,7 @@ function SectionHeader({ id, kicker, title, text }) {
 }
 
 function HiringFitSnapshot() {
-  const fit = data.hiringFit || fallbackHiringFit;
+  const fit = data.hiringFit;
   const portrait = data.profileMedia?.portrait;
 
   return (
@@ -498,8 +446,8 @@ function HiringFitSnapshot() {
       <SectionHeader
         id="fit-title"
         kicker="Profile"
-        title="Where I Fit Best"
-        text="I started in general practice. Today, I bring that clinical perspective to evidence review, scientific communication, and product training in pharma."
+        title="From clinical practice to Medical Affairs"
+        text="I started in general practice and moved into pharmaceutical education. Today, I work in laboratory medicine and in vitro diagnostics, supporting scientific exchange, education, and engagement with healthcare professionals."
       />
       <div className="fit-layout">
         <div className="fit-grid" data-reveal>
@@ -523,11 +471,11 @@ function HiringFitSnapshot() {
           <dl>
             <div>
               <dt>Current role</dt>
-              <dd>Medical Scientific &amp; Product Trainer</dd>
+              <dd>{data.profile.currentRole}</dd>
             </div>
             <div>
-              <dt>Organization</dt>
-              <dd>PT Novell Pharmaceutical Laboratories</dd>
+              <dt>Education</dt>
+              <dd>Master of Management candidate, UKRIDA</dd>
             </div>
             <div>
               <dt>Location</dt>
@@ -537,10 +485,17 @@ function HiringFitSnapshot() {
         </aside>
       </div>
       <div className="experience" data-reveal>
-        <h3>Clinical &amp; pharma experience</h3>
+        <h3>Clinical &amp; industry experience</h3>
         <ol>{data.profile.experience.map(({ role, company, period, focus }) => (
           <li key={company}><span>{period.replace(" - ", " to ").replace("Now", "Present")}</span><div><h4>{role}</h4><p>{company}</p></div><p>{focus.join(", ")}</p></li>
         ))}</ol>
+      </div>
+      <div className="experience education-history">
+        <h3>Education</h3>
+        <ol>{data.profile.education.map((entry) => {
+          const [title, period] = entry.split(" | ");
+          return <li key={entry}><span>{period}</span><h4>{title}</h4></li>;
+        })}</ol>
       </div>
       <SkillEvidence />
     </section>
@@ -617,11 +572,6 @@ function MedicalAffairsReadiness() {
 }
 
 function CaseStudies({ openProject }) {
-  const cases = useMemo(
-    () => data.projects.map((item, index) => ({ ...item, caseIndex: index })),
-    [],
-  );
-
   return (
     <section className="section-band case-section public-education-section" id="case-studies" aria-labelledby="case-title">
       <SectionHeader
@@ -631,62 +581,21 @@ function CaseStudies({ openProject }) {
         text="Three original, Indonesian-language experiences for parents, caregivers, and general readers."
       />
       <div className="case-grid public-education-grid" data-reveal>
-        {cases.map((item) => (
-          <article className="case-card public-education-card" key={item.file}>
-            <div className="case-media project-case-media">
-              <img src={assetUrl(`editorial/${item.file.split("/").pop().replace(/\.html$/, ".webp")}`)} alt={`Opening screen of ${item.title}`} width="800" height="503" loading="lazy" {...protectedMediaProps} />
-            </div>
-            <div className="case-body">
-              <div className="case-meta">
-                <span>{item.therapeuticArea || "Public education"}</span>
+        {data.projects.map((item) => {
+          const { theme, description } = educationFor(item);
+          return <article className="case-card public-education-card" key={item.file}>
+            <button className="education-entry" onClick={() => openProject(item)} {...trackingAttrs(`project-${slugifyLabel(item.title)}`, `Interactive education: ${item.title}`)}>
+              <div className={`case-media project-case-media cover-${theme}`}>
+                <img src={assetUrl(`education/${theme}/cover.webp`)} alt="" width="1200" height="800" loading="lazy" {...protectedMediaProps} />
+                <span className="education-open"><ArrowUpRight size={20} aria-hidden="true" /></span>
               </div>
+              <div className="case-body">
               <h3>{item.title}</h3>
-              <p>{["A parent-facing guide to DHA, EPA, and AA in childhood nutrition.", "An explainer on childhood gut health and probiotics for caregivers.", "A visual introduction to everyday preventive health for general readers."][item.caseIndex]}</p>
-              <button
-                className="button small"
-                onClick={() => openProject(item)}
-                {...trackingAttrs(`project-${slugifyLabel(item.title)}`, `Interactive education: ${item.title}`)}
-              >
-                Open project <ArrowUpRight size={16} aria-hidden="true" />
-              </button>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function AIEvidenceWorkflow() {
-  const workflow = data.profile.aiWorkflow;
-  if (!workflow) return null;
-
-  return (
-    <section className="section-band ai-section" id="ai-workflow" aria-labelledby="ai-title">
-      <SectionHeader
-        id="ai-title"
-        kicker="Research workflow"
-        title="AI-assisted evidence review"
-        text="I use AI to find and organize literature faster. I check the sources and make the final call on what the evidence supports."
-      />
-      <img className="workflow-art" src={assetUrl("editorial/evidence-detail.webp")} alt="" width="960" height="640" loading="lazy" />
-      <div className="ai-workflow-grid" data-reveal>
-        {workflow.steps.map((step, index) => {
-          const Icon = aiIcons[index % aiIcons.length];
-          return (
-            <article className="ai-step" key={step.label}>
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              <Icon size={24} />
-              <h3>{step.label}</h3>
-              {step.tools ? <p className="tool-line">{step.tools}</p> : null}
-              <p>{step.text}</p>
-            </article>
-          );
+              <p>{description}</p>
+              </div>
+            </button>
+          </article>;
         })}
-      </div>
-      <div className="compliance-note" data-reveal>
-        <ShieldCheck size={24} />
-        <p>{workflow.complianceNote}</p>
       </div>
     </section>
   );
@@ -768,12 +677,12 @@ function ArticlesSection({ onOpen }) {
             onClick={() => onOpen(article)}
             {...trackingAttrs(`article-${slugifyLabel(article.title)}`, `Article: ${article.title}`)}
           >
-            <img src={assetUrl(article.posterPreview || article.poster)} alt={`${article.title} poster`} loading="lazy" {...protectedMediaProps} />
+            <div className="article-art"><img src={assetUrl(article.posterPreview || article.poster)} alt="" width="900" height="1600" loading="lazy" {...protectedMediaProps} /></div>
             <div>
               <span>{article.topic || "Health education"}</span>
               <h3>{article.title}</h3>
               <p>{article.audience}</p>
-              <small>{article.evidenceStyle || "Review-backed"}</small>
+              <span className="gallery-action">Read article <ArrowUpRight size={15} aria-hidden="true" /></span>
             </div>
           </button>
         ))}
@@ -936,8 +845,8 @@ function CommunicationCollection({ title, text, items, shape, collectionLabel, t
             {...trackingAttrs(`${trackingPrefix}-${slugifyLabel(item.title)}`, `${collectionLabel}: ${item.title}`)}
           >
             <img src={assetUrl(item.preview || item.file)} alt={item.title} loading="lazy" {...protectedMediaProps} />
-            <span>{item.outputType || item.type}</span>
             <strong>{item.title}</strong>
+              <span className="gallery-action">View full size <Maximize2 size={14} aria-hidden="true" /></span>
           </button>
         ))}
       </div>
@@ -1007,7 +916,7 @@ function ContactSection() {
         <p className="eyebrow">Contact</p>
         <h2>Let&rsquo;s talk medical affairs.</h2>
         <p>
-          I&rsquo;m open to Medical Scientific and Medical Affairs roles, as well as work in medical review, product training, and AI-assisted evidence workflows.
+          I&rsquo;m open to conversations about Medical Affairs, laboratory medicine, and scientific education.
         </p>
       </div>
       <div className="contact-side" data-reveal>
@@ -1180,58 +1089,13 @@ function MediaModal({ modal, onClose, setModal }) {
         ) : modal.type === "article" ? (
           <ArticleReader article={modal.item} />
         ) : modal.type === "project" ? (
-          <ProjectViewer project={modal.item} />
+          <Suspense fallback={<p className="viewer-status" role="status">Loading…</p>}>
+            <EducationDeck key={modal.item.file} project={modal.item} assetUrl={assetUrl} />
+          </Suspense>
         ) : (
           <ImageViewer modal={modal} setModal={setModal} />
         )}
       </div>
-    </div>
-  );
-}
-
-function ProjectViewer({ project }) {
-  const [projectHtml, setProjectHtml] = useState("");
-  const [status, setStatus] = useState("Loading interactive case...");
-
-  useEffect(() => {
-    let cancelled = false;
-    setProjectHtml("");
-    setStatus("Loading interactive case...");
-
-    fetch(assetUrl(project.file), { cache: "force-cache" })
-      .then((response) => {
-        if (!response.ok) throw new Error(`Project failed to load (${response.status})`);
-        return response.text();
-      })
-      .then((html) => {
-        if (cancelled) return;
-        setProjectHtml(prepareProjectSrcDoc(html));
-        setStatus("");
-      })
-      .catch((error) => {
-        if (!cancelled) {
-          setProjectHtml("<!doctype html><html><body></body></html>");
-          setStatus(`Interactive project could not be loaded. ${error.message}`);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [project.file]);
-
-  return (
-    <div className="project-viewer">
-      {status ? <p className="viewer-status">{status}</p> : null}
-      <iframe
-        key={project.file}
-        title={project.title}
-        srcDoc={projectHtml}
-        loading="lazy"
-        sandbox="allow-scripts allow-same-origin"
-        referrerPolicy="no-referrer"
-        {...protectedMediaProps}
-      />
     </div>
   );
 }
@@ -1440,12 +1304,15 @@ function moveMediaItem(modal, offset, setModal) {
 
 function ImageViewer({ modal, setModal }) {
   const item = modal.item;
+  const [zoomedFile, setZoomedFile] = useState(null);
+  const infographic = modal.collectionLabel === "Infographic";
+  const zoomed = zoomedFile === item.file;
   const canGoPrevItem = modal.collection && modal.index > 0;
   const canGoNextItem = modal.collection && modal.index < modal.collection.length - 1;
   const collectionLabel = modal.collectionLabel || "Image";
 
   return (
-    <div className="image-viewer">
+    <div className={`image-viewer${infographic ? " infographic-viewer" : ""}${zoomed ? " is-zoomed" : ""}`}>
       {modal.collection ? (
         <div className="image-controls">
           <button
@@ -1465,9 +1332,10 @@ function ImageViewer({ modal, setModal }) {
             {collectionLabel}
             <ChevronRight size={18} />
           </button>
+          {infographic ? <button type="button" aria-pressed={zoomed} onClick={() => setZoomedFile(zoomed ? null : item.file)}><Maximize2 size={16} /> {zoomed ? "Fit width" : "Zoom"}</button> : null}
         </div>
       ) : null}
-      <img src={assetUrl(item.file)} alt={item.title} {...protectedMediaProps} />
+      {infographic ? <div className="infographic-viewer-art" key={item.file}><img src={assetUrl(item.file)} alt={item.title} {...protectedMediaProps} /></div> : <img src={assetUrl(item.file)} alt={item.title} {...protectedMediaProps} />}
     </div>
   );
 }

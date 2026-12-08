@@ -8,7 +8,6 @@ const widthList = [320, 390, 768, 1024, 1440, 1920];
 async function main() {
   const browser = await chromium.launch({
     executablePath: process.env.QA_CHROME || undefined,
-    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
   });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -25,12 +24,14 @@ async function main() {
     assert.match(await page.locator('h1').innerText(), /^Marcho/);
     assert.equal(await page.locator('h1').count(), 1);
     assert.equal(await page.locator('[aria-labelledby]').evaluateAll((elements) => elements.filter((e) => !document.getElementById(e.getAttribute('aria-labelledby'))).length), 0);
-    for (const [selector, count] of [['.deck-card', 12], ['.public-education-card', 3], ['.article-card', 10], ['.infographic-lab .media-card', 6], ['.video-list button', 2], ['button.credential-card, .mini-cert-card', 10], ['.experience li', 5]]) {
+    assert.doesNotMatch(await page.locator('main').innerText(), /Novell|Explore 3D|AI-assisted evidence review/i);
+    assert.match(await page.locator('.hero-role').innerText(), /Medical Scientific Liaison/);
+    for (const [selector, count] of [['.deck-card', 12], ['.public-education-card', 3], ['.article-card', 10], ['.infographic-lab .media-card', 6], ['.video-list button', 2], ['button.credential-card, .mini-cert-card', 10], ['.fit-section .experience:not(.education-history) li', 6]]) {
       assert.equal(await page.locator(selector).count(), count, selector);
     }
     assert.match(await page.getByRole('link', { name: 'Email Me', exact: true }).getAttribute('href'), /^mailto:marchoict@gmail\.com\?/);
     assert.equal(await page.locator('iframe, video, .evidence-canvas').count(), 0);
-    assert.equal(requests.some((item) => /pdf\.worker|EvidenceScene|\.glb|\.mp4|\/projects\/.+\.html/.test(item)), false);
+    assert.equal(requests.some((item) => /pdf\.worker|EducationDeck|\.glb|\.mp4|\/projects\/.+\.html/.test(item)), false);
 
     const box = await page.locator('#work').boundingBox();
     assert.ok(box.y < 900, `Selected work starts at ${box.y}`);
@@ -56,32 +57,6 @@ async function main() {
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.screenshot({ path: `docs/qa-editorial-${width}.png` });
-      await page.getByRole('button', { name: 'Explore 3D' }).click();
-      const canvas = page.locator('.evidence-canvas canvas[data-rendered]');
-      await canvas.waitFor({ timeout: 20000 });
-      const still = await canvas.screenshot({ path: `docs/qa-editorial-3d-${width}.png` });
-      const pixels = await page.evaluate(async (png) => {
-        const image = new Image();
-        image.src = `data:image/png;base64,${png}`;
-        await image.decode();
-        const c = new OffscreenCanvas(image.width, image.height);
-        const ctx = c.getContext('2d');
-        ctx.drawImage(image, 0, 0);
-        const { data } = ctx.getImageData(0, 0, image.width, image.height);
-        let lit = 0;
-        for (let i = 0; i < data.length; i += 4) if (data[i + 1] > 55) lit++;
-        return lit / (data.length / 4);
-      }, still.toString('base64'));
-      assert.ok(pixels > 0.025 && pixels < 0.7, `3D framing at ${width}: ${pixels}`);
-      if (width === 1440) {
-        await page.emulateMedia({ reducedMotion: 'no-preference' });
-        await canvas.hover({ position: { x: 23, y: 38 } });
-        await page.waitForTimeout(650);
-        assert.notDeepEqual(await canvas.screenshot(), still, 'The canvas should respond to pointer input');
-        await page.emulateMedia({ reducedMotion: 'reduce' });
-      }
-      await page.getByRole('button', { name: 'Show still' }).click();
-      assert.equal(await page.locator('.evidence-canvas').count(), 0);
     }
 
     const search = page.getByRole('textbox', { name: 'Search scientific decks' });
@@ -116,12 +91,71 @@ async function main() {
     await dialog.waitFor({ state: 'hidden' });
     assert.equal(await featured.evaluate((e) => e === document.activeElement), true);
 
-    for (const item of manifest.projects) {
-      await page.locator('.public-education-card').filter({ hasText: item.title }).getByRole('button').click();
-      const iframe = dialog.locator('iframe');
-      await page.waitForFunction(() => document.querySelector('.project-viewer iframe')?.srcdoc.includes('<title>'));
-      assert.match(await iframe.getAttribute('srcdoc'), /<script/i);
-      await close.click();
+    let verifiedSlides = 0;
+    for (const width of [1440, 390, 320]) {
+      await page.setViewportSize({ width, height: width === 320 ? 568 : width === 390 ? 844 : 900 });
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      for (const [projectIndex, item] of manifest.projects.entries()) {
+        const trigger = page.locator('.public-education-card').filter({ hasText: item.title }).getByRole('button');
+        await trigger.click();
+        const slide = dialog.locator('.edu-slide');
+        const art = slide.locator('img');
+        const next = dialog.getByRole('button', { name: 'Selanjutnya' });
+        const photoReady = () => art.evaluate((el) => el.decode());
+        await photoReady();
+        assert.equal(await slide.locator('.edu-byline').innerText(), 'dr. Marcho');
+        assert.equal(await slide.locator('.edu-copy > *').count(), 2);
+        await page.keyboard.press('ArrowRight');
+        assert.equal(await slide.locator('.edu-byline').count(), 0);
+        await page.keyboard.press('Home');
+        assert.equal(await slide.locator('.edu-byline').count(), 1);
+        if (width !== 320) await dialog.screenshot({ path: `docs/qa-edu-${projectIndex}-${width}-cover.png` });
+        const animation = art.evaluate((el) => getComputedStyle(el).transform);
+        const before = await animation;
+        await page.waitForTimeout(360);
+        assert.notEqual(await art.evaluate((el) => getComputedStyle(el).transform), before);
+        await dialog.getByRole('button', { name: 'Jeda animasi' }).click();
+        assert.equal(await art.evaluate((el) => getComputedStyle(el).animationPlayState), 'paused');
+        await dialog.getByRole('button', { name: 'Lanjutkan animasi' }).click();
+        const total = [22, 25, 15][projectIndex];
+        const assets = new Set();
+        for (let i = 0; i < total; i++) {
+          await photoReady();
+          assets.add(await art.getAttribute('src'));
+          const layout = await slide.evaluate((e) => {
+            const text = e.querySelector('.edu-copy').getBoundingClientRect();
+            const art = e.querySelector('.edu-photo').getBoundingClientRect();
+            return { overlap: Math.min(text.right, art.right) - Math.max(text.left, art.left) > 1 && Math.min(text.bottom, art.bottom) - Math.max(text.top, art.top) > 1, fits: e.scrollWidth <= e.clientWidth + 1 };
+          });
+          assert.deepEqual(layout, { overlap: false, fits: true }, `${width}, project ${projectIndex}, page ${i + 1}`);
+          assert.doesNotMatch(await slide.innerText(), /slide\s+\d|opening|html presentation/i);
+          assert.equal(await art.evaluate((el) => getComputedStyle(el).animationIterationCount), 'infinite');
+          if (i === 1 && width !== 320) await dialog.screenshot({ path: `docs/qa-edu-${projectIndex}-${width}-sample.png` });
+          if (i < total - 1) await next.click();
+          verifiedSlides++;
+        }
+        assert.equal(assets.size, total, 'Every slide should use distinct art within its deck');
+        assert.ok(await next.isDisabled());
+        await dialog.getByRole('button', { name: 'Daftar topik' }).click();
+        assert.equal(await dialog.getByRole('navigation', { name: 'Daftar topik' }).getByRole('button').count(), total);
+        await dialog.getByRole('navigation', { name: 'Daftar topik' }).getByRole('button').nth(1).click();
+        await dialog.getByRole('button', { name: 'Referensi' }).click();
+        assert.ok(await dialog.locator('#edu-references a').first().isVisible());
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        assert.equal(await art.evaluate((el) => getComputedStyle(el).animationName), 'none');
+        await page.keyboard.press('Escape');
+        await dialog.waitFor({ state: 'hidden' });
+        assert.equal(await trigger.evaluate((e) => e === document.activeElement), true);
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+      }
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const selector of ['.article-art img', '.infographic-lab .media-card img']) {
+      assert.equal(await page.locator(selector).evaluateAll((images) => images.every((img) => {
+        const { width, height } = img.getBoundingClientRect();
+        return Math.abs(width / height - 9 / 16) < .01 && width > 150;
+      })), true);
     }
     await page.locator('.article-card').first().click();
     assert.ok(await dialog.locator('.article-reader article p').count() > 2);
@@ -137,6 +171,9 @@ async function main() {
     assert.equal(await dialog.locator('.image-viewer img').count(), 1);
     await dialog.locator('[data-track-click="image-next-infographic"]').click();
     assert.equal(await dialog.getByText('2 / 6').count(), 1);
+    await dialog.getByRole('button', { name: 'Zoom', exact: true }).click();
+    assert.ok(await dialog.locator('.infographic-viewer-art').evaluate((e) => e.scrollWidth > e.clientWidth));
+    await dialog.getByRole('button', { name: 'Fit width' }).click();
     await close.click();
 
     await page.locator('button.credential-card, .mini-cert-card').filter({ hasText: manifest.certificates[7].title }).click();
@@ -160,18 +197,8 @@ async function main() {
     await page.evaluate(() => { document.body.style.zoom = '2'; window.scrollTo(0, 0); });
     await page.setViewportSize({ width: 1440, height: 900 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
-    const fallback = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
-    await fallback.route('https://api.counterapi.dev/**', (route) => route.fulfill({ json: { count: 1 } }));
-    await fallback.route('**/editorial/evidence-slides.glb', (route) => route.abort());
-    await fallback.goto(url);
-    await fallback.getByRole('button', { name: 'Explore 3D' }).click();
-    await fallback.getByText('3D unavailable').waitFor();
-    assert.equal(await fallback.locator('.evidence-canvas').count(), 0);
-    assert.equal(await fallback.locator('.hero-still').evaluate((element) => getComputedStyle(element).opacity), '1');
-    assert.equal(await fallback.getByRole('link', { name: 'View scientific work' }).isVisible(), true);
-    await fallback.close();
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({ widths: widthList, selectedWorkY: Math.round(box.y), videoPlayback: Boolean(playable), requests: requests.length, errors }, null, 2));
+    console.log(JSON.stringify({ widths: widthList, verifiedSlides, selectedWorkY: Math.round(box.y), videoPlayback: Boolean(playable), requests: requests.length, errors }, null, 2));
   } finally {
     await browser.close();
   }
